@@ -14,12 +14,12 @@
 <style>
 :root{
   --paper:#EDEFEA; --panel:#FFFFFF; --ink:#1E2830; --muted:#5E6A72; --line:#C9CEC6;
-  --tape:#F2B705; --terre:#B98A55; --err:#B3261E; --focus:#1565C0;
+  --tape:#F2B705; --terre:#B98A55; --err:#B3261E; --focus:#1565C0; --cam:#1565C0; --cam-ink:#FFFFFF;
   --tech: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --paper:#161B1F; --panel:#20272C; --ink:#E6E9E4; --muted:#9AA5AC; --line:#38424A; --err:#F2B8B5; --focus:#8AB4F8; }
+  :root{ --paper:#161B1F; --panel:#20272C; --ink:#E6E9E4; --muted:#9AA5AC; --line:#38424A; --err:#F2B8B5; --focus:#8AB4F8; --cam:#8AB4F8; --cam-ink:#1E2830; }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -192,6 +192,8 @@ details.panel[open] summary{margin-bottom:12px}
 .actionbar .addrow{display:flex;gap:10px;align-items:center}
 .actionbar .addf{font:600 1rem var(--tech);padding:11px 16px;border:1.5px solid var(--tape);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .actionbar .addf:hover{background:var(--tape);color:#1E2830}
+.actionbar #bar-cam{border-color:var(--cam);color:var(--cam)}
+.actionbar #bar-cam:hover{background:var(--cam);color:var(--cam-ink)}
 @media (max-width:480px){ .actionbar .addrow{flex:1 1 100%;gap:8px} .actionbar .addrow .addf{flex:1 1 0;min-width:0;padding:12px 6px;font-size:.92rem} }
 #pdf-msg{font-size:.85rem;color:var(--muted);max-width:420px}
 #pdf-msg.bad{color:var(--err)}
@@ -504,7 +506,7 @@ details.panel[open] summary{margin-bottom:12px}
 <script>
 (function(){
 'use strict';
-var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.5';
+var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.6';
 var APP_LABEL = APP_NAME + ' Ver.' + APP_VERSION;
 var TECH = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 var BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
