@@ -32,6 +32,10 @@ header.top p{margin:0;color:var(--muted);font-size:.95rem}
 .app-ver{display:inline-block;margin-left:6px;font:600 .8rem var(--tech);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
 .savebar{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #save-status{font-size:.82rem;color:var(--muted)}
+.imp-panel{flex:1 1 100%;margin-top:12px;padding:12px 14px;border:1.5px solid var(--tape);border-radius:10px;background:var(--panel)}
+.imp-panel p{margin:0 0 8px}
+.imp-acts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:480px){ .imp-acts .btn{flex:1 1 100%} }
 #save-status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3B8B4B;margin-right:6px;vertical-align:1px}
 #save-status.pending::before{background:var(--tape)}
 #save-status.bad{color:var(--err)}
@@ -282,6 +286,15 @@ details.panel[open] summary{margin-bottom:12px}
       <input type="file" id="import-file" accept=".json,application/json">
       <button type="button" class="btn" id="new-releve">Nouveau relevé</button>
     </div>
+    <div class="imp-panel" id="imp-panel" hidden>
+      <p id="imp-info"></p>
+      <p class="hint" id="imp-warn" hidden></p>
+      <div class="imp-acts">
+        <button type="button" class="btn on" id="imp-merge">Ajouter au relevé en cours</button>
+        <button type="button" class="btn" id="imp-replace">Remplacer le relevé en cours</button>
+        <button type="button" class="btn" id="imp-cancel">Annuler</button>
+      </div>
+    </div>
   </header>
 
   <!-- ========== ÉTAPE 1 : SAISIE ========== -->
@@ -506,7 +519,7 @@ details.panel[open] summary{margin-bottom:12px}
 <script>
 (function(){
 'use strict';
-var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.7';
+var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.8';
 var APP_LABEL = APP_NAME + ' Ver.' + APP_VERSION;
 var TECH = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 var BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -4366,25 +4379,110 @@ function downloadReleve(blob, name){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
   setSaveStatus('Relevé exporté : ' + name);
 }
+// Fusionner = ajouter les fouilles du fichier à la suite de celles de l'appareil.
+// Les identifiants des fouilles et des photos sont renumérotés pour éviter toute
+// collision avec ceux déjà présents.
+var pendImport = null;
+function releveHasContent(){
+  return doneList().length > 0 || fouilles.some(function(f){ return f.vals && f.vals['in-a']; }) ||
+         fouilles.some(function(f){ return f.photos && f.photos.length; });
+}
+function impLabel(obj){
+  var n = (obj.state.fouilles || []).length;
+  var c = obj.state.chantier || {};
+  var bits = [n + (n > 1 ? ' fouilles' : ' fouille')];
+  if(c.affaire) bits.push('affaire ' + c.affaire);
+  if(c.commune) bits.push(c.commune);
+  if(c.date){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.date);
+    bits.push('du ' + (m ? m[3] + '/' + m[2] + '/' + m[1] : c.date));
+  }
+  return bits.join(' – ');
+}
+function askImport(obj){
+  pendImport = obj;
+  $('imp-info').textContent = 'Fichier lu : ' + impLabel(obj) + '.';
+  var signed = sigs.ca.img || sigs.pr.img;
+  var w = $('imp-warn');
+  w.hidden = !signed;
+  if(signed) w.textContent = 'Le relev\u00e9 en cours est sign\u00e9 : en ajoutant des fouilles, les signatures seront effac\u00e9es, car elles ne couvriraient pas les fouilles ajout\u00e9es. Il faudra signer de nouveau.';
+  $('imp-panel').hidden = false;
+  setSaveStatus('Relev\u00e9 lu : choisissez ajouter ou remplacer.', 'pending', 120000);
+}
+function closeImport(){ pendImport = null; $('imp-panel').hidden = true; }
+function writeImport(state, photos, msg){
+  clearTimeout(saveTimer); saveTimer = null; restoring = true;
+  setSaveStatus('Enregistrement\u2026', 'pending');
+  return idb('state', 'readwrite', function(st){ return st.put(state, 'current'); })
+    .then(function(){ return idb('photos', 'readwrite', function(st){ photos.forEach(function(p){ st.put({id:p.id, data:p.data}); }); }); })
+    .then(function(){ try{ sessionStorage.setItem('rctMsg', msg); }catch(err){} location.reload(); })
+    .catch(function(err){ restoring = false; setSaveStatus('Op\u00e9ration impossible : ' + ((err && err.message) || err), 'bad'); });
+}
+function replaceReleve(obj){
+  var n = (obj.state.fouilles || []).length;
+  clearTimeout(saveTimer); saveTimer = null; restoring = true;
+  setSaveStatus('Import en cours\u2026', 'pending');
+  idb('state', 'readwrite', function(st){ return st.put(obj.state, 'current'); })
+    .then(function(){ return idb('photos', 'readwrite', function(st){ st.clear(); (obj.photos || []).forEach(function(p){ st.put({id:p.id, data:p.data}); }); }); })
+    .then(function(){ try{ sessionStorage.setItem('rctMsg', 'Relev\u00e9 import\u00e9 : ' + n + (n > 1 ? ' fouilles.' : ' fouille.')); }catch(err){} location.reload(); })
+    .catch(function(err){ restoring = false; setSaveStatus('Import impossible : ' + ((err && err.message) || err), 'bad'); });
+}
+function mergeReleve(obj){
+  var base = snapshot();
+  // on jette une dernière fouille vide laissée en chantier, pour ne pas la coincer au milieu
+  var keep = base.fouilles.slice();
+  while(keep.length > 1){
+    var last = keep[keep.length - 1];
+    var empty = !last.validated && !(last.vals && last.vals['in-a']) && !(last.photos && last.photos.length);
+    if(!empty) break;
+    keep.pop();
+  }
+  var maxF = 0, maxP = 0;
+  keep.forEach(function(f){
+    maxF = Math.max(maxF, f.id | 0);
+    (f.photos || []).forEach(function(p){ maxP = Math.max(maxP, p.id | 0); });
+  });
+  var map = {}, add = [];
+  (obj.state.fouilles || []).forEach(function(sf){
+    var nf = JSON.parse(JSON.stringify(sf));
+    nf.id = ++maxF;
+    (nf.photos || []).forEach(function(sp){ var was = sp.id; sp.id = ++maxP; map[was] = sp.id; });
+    add.push(nf);
+  });
+  if(!add.length){ setSaveStatus('Ce fichier ne contient aucune fouille \u00e0 ajouter.', 'bad', 8000); closeImport(); return; }
+  var photos = [];
+  (obj.photos || []).forEach(function(p){ if(map[p.id]) photos.push({id:map[p.id], data:p.data}); });
+  // les infos chantier laissées vides sont complétées depuis le fichier, jamais écrasées
+  var oc = obj.state.chantier || {}, filled = [];
+  CHANTIER.forEach(function(id){
+    if(!base.chantier[id] && oc[id]){ base.chantier[id] = oc[id]; filled.push(id); }
+  });
+  var hadSig = !!(sigs.ca.img || sigs.pr.img);
+  base.sigs = {ca:{img:'', at:0}, pr:{img:'', at:0}};
+  base.fouilles = keep.concat(add);
+  base.cur = keep.length;
+  base.step = add.some(function(f){ return f.validated; }) ? 'result' : 'input';
+  var msg = add.length + (add.length > 1 ? ' fouilles ajout\u00e9es' : ' fouille ajout\u00e9e') + ' : ' + base.fouilles.length + ' au total.';
+  if(filled.length) msg += ' Infos chantier vides compl\u00e9t\u00e9es depuis le fichier.';
+  if(hadSig) msg += ' Signatures effac\u00e9es, \u00e0 refaire.';
+  writeImport(base, photos, msg);
+}
+$('imp-merge').addEventListener('click', function(){ if(pendImport){ var o = pendImport; closeImport(); mergeReleve(o); } });
+$('imp-replace').addEventListener('click', function(){ if(pendImport){ var o = pendImport; closeImport(); replaceReleve(o); } });
+$('imp-cancel').addEventListener('click', function(){ closeImport(); setSaveStatus('Import annul\u00e9.', '', 5000); });
 function importReleve(file){
   var reader = new FileReader();
   reader.onload = function(){
     var obj;
-    try{ obj = JSON.parse(String(reader.result)); }catch(err){ setSaveStatus('Fichier illisible : ce n\'est pas un relevé RCT-Fouille.', 'bad'); return; }
+    try{ obj = JSON.parse(String(reader.result)); }catch(err){ setSaveStatus('Fichier illisible : ce n\'est pas un relevé RCT-Fouille.', 'bad', 8000); return; }
     if(!obj || obj.app !== APP_NAME || !obj.state || !obj.state.fouilles){
-      setSaveStatus('Fichier non reconnu : il doit venir de « Exporter le relevé ».', 'bad');
+      setSaveStatus('Fichier non reconnu : il doit venir de « Exporter le relevé ».', 'bad', 8000);
       return;
     }
-    var n = obj.state.fouilles.length;
-    if(!window.confirm('Importer ce relevé (' + n + (n > 1 ? ' fouilles' : ' fouille') + ') ? Le relevé en cours sur cet appareil sera remplacé.')) return;
-    clearTimeout(saveTimer); saveTimer = null; restoring = true;
-    setSaveStatus('Import en cours…', 'pending');
-    idb('state', 'readwrite', function(st){ return st.put(obj.state, 'current'); })
-      .then(function(){ return idb('photos', 'readwrite', function(st){ st.clear(); (obj.photos || []).forEach(function(p){ st.put({id:p.id, data:p.data}); }); }); })
-      .then(function(){ location.reload(); })
-      .catch(function(err){ restoring = false; setSaveStatus('Import impossible : ' + ((err && err.message) || err), 'bad'); });
+    if(!releveHasContent()){ replaceReleve(obj); return; }
+    askImport(obj);
   };
-  reader.onerror = function(){ setSaveStatus('Lecture du fichier impossible.', 'bad'); };
+  reader.onerror = function(){ setSaveStatus('Lecture du fichier impossible.', 'bad', 8000); };
   reader.readAsText(file);
 }
 $('export-file').addEventListener('click', exportReleve);
@@ -4519,7 +4617,13 @@ function hhmm(t){
   var d = new Date(t);
   return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
 }
-function setSaveStatus(txt, kind){
+// un message important (erreur, import annulé) doit rester lisible quelques
+// secondes : sinon la sauvegarde automatique l'efface aussitôt
+var statusHold = 0;
+function setSaveStatus(txt, kind, hold){
+  var now = Date.now();
+  if(!hold && now < statusHold) return;
+  statusHold = hold ? now + hold : 0;
   var el = $('save-status');
   el.textContent = txt;
   el.classList.toggle('pending', kind === 'pending');
@@ -4667,6 +4771,9 @@ restore().then(function(snap){
     current = f.g;
     showStep('input');
   }
+  var carried = null;
+  try{ carried = sessionStorage.getItem('rctMsg'); sessionStorage.removeItem('rctMsg'); }catch(err){}
+  if(carried){ setSaveStatus(carried, '', 12000); return; }
   var d = new Date(snap.savedAt);
   setSaveStatus('Relevé restauré (enregistré le ' + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + ' à ' + hhmm(snap.savedAt).slice(0,5) + ')');
 }).catch(function(err){
