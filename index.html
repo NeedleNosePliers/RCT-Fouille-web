@@ -506,7 +506,7 @@ details.panel[open] summary{margin-bottom:12px}
 <script>
 (function(){
 'use strict';
-var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.6';
+var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.7';
 var APP_LABEL = APP_NAME + ' Ver.' + APP_VERSION;
 var TECH = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 var BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -2040,6 +2040,8 @@ function photoCard(p){
         '</div>' +
         '<p class="ph-status" style="margin-top:8px"></p>' +
       '</div>' +
+      '<div class="ph-row"><button type="button" class="btn ph-save">Enregistrer dans le t\u00e9l\u00e9phone</button></div>' +
+      '<p class="hint ph-saved" hidden></p>' +
       '<div class="ph-row"><button type="button" class="btn danger ph-del">Supprimer la photo</button></div>' +
     '</div>';
   var cvp = el.querySelector('canvas');
@@ -2102,6 +2104,8 @@ function photoCard(p){
     p.pts = defaultPts(p, current); p.rod = defaultRod(p, current); p.edit = true; redraw();
   });
   alp.addEventListener('input', function(){ p.alpha = Number(alp.value)/100; redraw(); });
+  var btnSave = el.querySelector('.ph-save'), msgSave = el.querySelector('.ph-saved');
+  btnSave.addEventListener('click', function(){ sendToPhone(p, btnSave, msgSave); });
   el.querySelector('.ph-del').addEventListener('click', function(){
     F().photos.splice(F().photos.indexOf(p), 1);
     renderPhotos();
@@ -2142,6 +2146,56 @@ function photoCard(p){
   redraw();
   return el;
 }
+// Une page web ne peut pas écrire dans la galerie : seule la feuille de partage du
+// système le permet (« Enregistrer l'image » sur iPhone, Photos ou Fichiers sur
+// Android). À défaut de partage, on retombe sur un téléchargement.
+function dataToBlob(data){
+  var i = data.indexOf(','), head = data.slice(0, i), bin = atob(data.slice(i + 1));
+  var type = (head.match(/:(.*?);/) || [0, 'image/jpeg'])[1];
+  var arr = new Uint8Array(bin.length);
+  for(var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  return new Blob([arr], {type:type});
+}
+function photoName(p){
+  var f = F(), n = f.photos.indexOf(p) + 1;
+  var base = (f.name || 'fouille-' + fNum(f)).toLowerCase()
+    .replace(/[\u00e0\u00e2\u00e4]/g, 'a').replace(/[\u00e9\u00e8\u00ea\u00eb]/g, 'e')
+    .replace(/[\u00ee\u00ef]/g, 'i').replace(/[\u00f4\u00f6]/g, 'o').replace(/[\u00f9\u00fb\u00fc]/g, 'u')
+    .replace(/[\u00e7]/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return 'fouille-' + fNum(f) + (base ? '-' + base : '') + '-photo-' + n + '.jpg';
+}
+function photoFile(p){
+  // l'original plein format tant qu'il est en mémoire, sinon la copie 1600 px enregistrée
+  var src = (p.orig && p.orig.size && /^image\//.test(p.orig.type || '')) ? p.orig : dataToBlob(p.data);
+  var name = photoName(p);
+  try{ return new File([src], name, {type:src.type || 'image/jpeg'}); }
+  catch(err){ src.name = name; return src; }
+}
+function sendToPhone(p, btn, msg){
+  var file;
+  try{ file = photoFile(p); }catch(err){ msg.hidden = false; msg.textContent = 'Photo illisible.'; return; }
+  function done(t){ msg.hidden = false; msg.textContent = t; }
+  if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+    btn.disabled = true;
+    navigator.share({files:[file], title:file.name}).then(function(){
+      done('Envoyée au téléphone.');
+    }).catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      downloadPhoto(file, done);
+    }).then(function(){ btn.disabled = false; }, function(){ btn.disabled = false; });
+    return;
+  }
+  downloadPhoto(file, done);
+}
+function downloadPhoto(file, done){
+  try{
+    var url = URL.createObjectURL(file), a = document.createElement('a');
+    a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+    done('Téléchargée dans le dossier Téléchargements.');
+  }catch(err){ done('Enregistrement impossible depuis ce navigateur.'); }
+}
 function renderPhotos(){
   var box = $('photos'), photos = F().photos;
   box.innerHTML = '';
@@ -2172,6 +2226,14 @@ function loadImage(file){
     im.src = url;
   });
 }
+// les originaux pleine résolution pèsent lourd : on ne garde que ceux de la fouille
+// en cours, le reste retombe sur la copie 1600 px enregistrée
+function dropOrigs(keep){
+  fouilles.forEach(function(f){
+    if(f.photos === keep) return;
+    f.photos.forEach(function(q){ q.orig = null; });
+  });
+}
 function onPhotoFiles(){
   var photos = F().photos;
   var files = Array.prototype.slice.call(this.files || []).slice(0, MAXPH - photos.length);
@@ -2179,7 +2241,11 @@ function onPhotoFiles(){
   Promise.all(files.map(function(f){
     return loadImage(f).then(function(r){
       var ph = {id:++phSeq, img:r.img, w:r.w, h:r.h, data:r.data, caption:'', proj:false, edit:false, pts:null, rod:null, rodOn:false, alpha:0.4, drag:-1};
+      // original plein format gardé en mémoire seulement (jamais enregistré), pour que
+      // « Enregistrer dans le téléphone » rende la photo d'origine et non la copie réduite
+      ph.orig = f;
       photos.push(ph);
+      dropOrigs(photos);
       return savePhoto(ph);
     }).catch(function(){ failed++; });
   })).then(function(){
