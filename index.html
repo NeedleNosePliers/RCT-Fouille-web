@@ -77,8 +77,6 @@ textarea{resize:vertical}
 .ar-btn{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:600 .9rem var(--tech);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
 .ar-btn svg{width:18px;height:18px}
 .mini-btn{margin-top:8px;align-self:flex-start;font:600 .9rem var(--tech);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
-.cart.side .ar-btn{margin-top:6px;padding:4px 8px;font-size:.82rem}
-.cart.side .ar-btn svg{width:15px;height:15px}
 .cart-in select{flex:1;min-width:0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;
   font:600 1.15rem var(--tech);padding:6px 0;color:var(--ink)}
 .cart-in select:focus{border-bottom-color:var(--tape);outline:none}
@@ -90,30 +88,11 @@ textarea{resize:vertical}
 @media (max-width:560px){.part-blk .carts{grid-template-columns:1fr 1fr}}
 .part-sum{font-size:.84rem;color:var(--muted);margin:8px 0 0}
 .part-sum.bad{color:var(--err);font-weight:600}
-.side-blk{margin-top:12px;padding-left:10px;border-left:4px solid var(--line)}
-.side-blk.on{border-left-color:var(--tape)}
-.side-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.side-head h4{margin:0;font:700 .95rem var(--tech);text-transform:uppercase;letter-spacing:.04em}
-.side-head .sl{font-size:.82rem;color:var(--muted)}
-.side-zones .carts{grid-template-columns:1fr 1fr}
-.elevs{display:grid;gap:14px;margin-top:6px}
-.elevs figure{margin:0}
-.elevs figcaption{font:600 .9rem var(--tech);color:var(--muted);margin-bottom:4px}
-#sides-schema{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
-#sides-schema figure{flex:1 1 250px;margin:0;min-width:0}
-#sides-schema figcaption{font:600 .82rem var(--tech);color:var(--muted);margin-bottom:3px}
-#sides-schema svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
-.side-head .zn{width:3.2em;border:0;border-bottom:2px solid var(--line);background:transparent;color:var(--ink);font:600 1rem var(--tech);padding:2px 0}
-.side-head .zn:focus{border-bottom-color:var(--tape);outline:none}
 .check.nodraw{font:600 .86rem var(--tech);gap:7px;white-space:nowrap}
 .check.nodraw input{width:19px;height:19px}
 .essai-tag{display:inline-block;background:var(--err);color:#fff;font:700 .72rem var(--tech);padding:2px 7px;border-radius:4px;letter-spacing:.06em;vertical-align:middle;margin-left:8px}
 .cart textarea{margin-top:6px;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;padding:4px 0;font:1rem/1.4 var(--body);min-height:4.2em}
 .cart textarea:focus{border-bottom-color:var(--tape);outline:none}
-.cart.side{padding:8px 10px 6px}
-.cart.side label{font-size:.88rem}
-.cart.side .sub{font-size:.72rem;min-height:1em}
-.cart.side .cart-in input{font-size:1.4rem}
 .cart.closing{border-style:dashed}
 .cart.closing .cart-in input{color:var(--muted)}
 #poly-cv{width:100%;height:320px;display:block;border:2px solid var(--ink);border-radius:10px;background:var(--panel);touch-action:none}
@@ -359,8 +338,12 @@ details.panel[open] summary{margin-bottom:12px}
         <div class="cart-in"><input id="in-pb" type="text" inputmode="decimal" placeholder="0,00" enterkeyhint="next" autocomplete="off"><span>m</span></div>
       </div>
       <div class="cart demo" id="c-e">
-        <label for="in-e">Démolition</label><span class="sub">grave ciment, comprise dans P</span>
-        <div class="cart-in"><input id="in-e" type="text" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"><span>cm</span></div>
+        <label for="in-e"><span id="lbl-e">Démolition</span></label><span class="sub" id="sub-e">grave ciment, comprise dans P</span>
+        <div class="cart-in"><input id="in-e" type="text" inputmode="decimal" placeholder="0" enterkeyhint="next" autocomplete="off"><span>cm</span></div>
+      </div>
+      <div class="cart demo" id="c-eb" hidden>
+        <label for="in-eb">Démolition B</label><span class="sub">branche B, comprise dans P B</span>
+        <div class="cart-in"><input id="in-eb" type="text" inputmode="decimal" placeholder="0" enterkeyhint="done" autocomplete="off"><span>cm</span></div>
       </div>
       <div class="cart span2" id="c-com">
         <label for="in-com">Commentaire</label><span class="sub">optionnel, repris dans le PDF</span>
@@ -387,18 +370,9 @@ details.panel[open] summary{margin-bottom:12px}
     </div>
     <input type="hidden" id="in-parts">
 
-    <div id="sides-box">
-      <label class="check" id="sides-tog"><input type="checkbox" id="in-sides-on"> Démolition relevée côté par côté</label>
-      <div id="sides-cfg" hidden>
-        <div id="sides-schema"></div>
-        <p class="hint">Chaque paroi de la fouille porte une lettre (voir la vue de dessus). Pour chaque côté, vous pouvez découper la longueur en zones et donner l’épaisseur de démolition relevée sur chacune. La dernière zone prend le reste du côté. Une case <strong>Démolition</strong> laissée vide reprend la valeur de la cartouche « Démolition » du haut (affichée en gris dans la case). Ces relevés servent à dessiner l’élévation de chaque paroi : ils ne changent pas le volume calculé.</p>
-        <div id="sides-list"></div>
-      </div>
-    </div>
-    <input type="hidden" id="in-sides">
 
     <p class="hint" id="ar-hint" hidden>« Mesurer » : longueurs et largeurs à la caméra (conseils affichés à l'ouverture de la caméra). La profondeur se saisit au clavier. Valeur approximative, à vérifier au mètre.</p>
-    <p class="hint" id="hint-T" hidden>Fouille en T : la branche B part du milieu de la branche A. Longueur B mesurée depuis le bord de A jusqu'au bout de B. Une profondeur par branche, démolition comprise.</p>
+    <p class="hint" id="hint-T" hidden>Fouille en T : la branche B part du milieu de la branche A. Longueur B mesurée depuis le bord de A jusqu'au bout de B. Chaque branche a sa profondeur et sa propre épaisseur de démolition, comprise dans cette profondeur.</p>
     <p class="hint" id="hint-L" hidden>Longueurs A et B mesurées côté extérieur de l'angle, de bout à bout (angle compris). A et B se rejoignent à l'angle.</p>
 
     <div id="input-errs" role="alert"></div>
@@ -463,11 +437,6 @@ details.panel[open] summary{margin-bottom:12px}
         <div id="plan"></div>
         <div id="coupes" class="coupes"></div>
       </section>
-      <section class="panel full" id="elev-panel" hidden aria-labelledby="h-el">
-        <h2 id="h-el">Démolition par côté</h2>
-        <p class="hint" style="margin:0 0 10px">Élévation de chaque paroi, vue depuis l’extérieur de la fouille. Hachuré = démolition relevée sur cette paroi. Relevé descriptif : il n’entre pas dans le calcul des volumes.</p>
-        <div id="elevs" class="elevs"></div>
-      </section>
       <section class="panel full" aria-labelledby="h-ph">
         <h2 id="h-ph">Photos</h2>
         <div class="addph">
@@ -519,7 +488,7 @@ details.panel[open] summary{margin-bottom:12px}
 <script>
 (function(){
 'use strict';
-var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.8';
+var APP_NAME = 'RCT-Fouille-web', APP_VERSION = '3.9';
 var APP_LABEL = APP_NAME + ' Ver.' + APP_VERSION;
 var TECH = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
 var BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -530,7 +499,7 @@ var MAXPH = 4, MAXPX = 1600;
 var state = {type:'rect', mode:'incl', az:-35, el:30, vex:1, step:'input'};
 var current = null;
 var fouilles = [], cur = -1, fSeq = 0;
-var FIELDS = ['in-name','in-a','in-b','in-lb','in-wb','in-p','in-pb','in-e','in-com','in-np','in-poly','in-parts','in-sides'];
+var FIELDS = ['in-name','in-a','in-b','in-lb','in-wb','in-p','in-pb','in-e','in-eb','in-com','in-np','in-poly','in-parts'];
 function F(){ return fouilles[cur]; }
 function newFouille(prev){ return {id:++fSeq, name:'', type:'rect', mode:'incl', vals:{}, g:null, photos:[]}; }
 function doneList(){ return fouilles.filter(function(f){ return f.g; }); }
@@ -781,8 +750,16 @@ function compute(){
   var incl = demo && state.mode === 'incl';
   if(!PST.on) need(P, t === 'T' ? 'Profondeur A' : (incl ? 'Profondeur totale' : 'Profondeur'), 'c-p');
   var e = ecm / 100;
-  if(incl && P > 0 && e >= P){ errs.push('Démolition : doit être inférieure à la profondeur' + (t === 'T' ? ' A.' : ' totale.')); bad.push('c-e'); }
-  if(t === 'T' && demo && g.PB > 0 && e >= g.PB){ errs.push('Démolition : doit être inférieure à la profondeur B.'); bad.push('c-e'); }
+  if(incl && P > 0 && e >= P){ errs.push('Démolition' + (t === 'T' ? ' A : doit être inférieure à la profondeur A.' : ' : doit être inférieure à la profondeur totale.')); bad.push('c-e'); }
+  // branche B de la fouille en T : sa propre épaisseur de démolition
+  var ecmB = 0;
+  if(t === 'T'){
+    ecmB = blank('in-eb') ? 0 : num('in-eb');
+    if(!(ecmB >= 0)){ errs.push('Démolition B : saisir une épaisseur en cm, ou laisser vide.'); bad.push('c-eb'); ecmB = 0; }
+    if(ecmB > 0 && g.PB > 0 && ecmB/100 >= g.PB){ errs.push('Démolition B : doit être inférieure à la profondeur B.'); bad.push('c-eb'); }
+  }
+  var eB = ecmB / 100;
+  if(t === 'T') demo = demo || eB > 0;
   if(errs.length) return {errs:errs, bad:bad};
 
   var poly, inner = [], dims, cuts, area, dTotal, dSplit, corners;
@@ -848,12 +825,13 @@ function compute(){
     ];
     cuts = [
       {name:'A', title:'Coupe A-A (branche A)', w:g.wA, P:P, a:[x1/2,0], b:[x1/2,g.wA]},
-      {name:'B', title:'Coupe B-B (branche B)', w:g.wB, P:g.PB, a:[x1,g.wA + g.LB/2], b:[x2,g.wA + g.LB/2]}
+      {name:'B', title:'Coupe B-B (branche B)', w:g.wB, P:g.PB, e:eB, a:[x1,g.wA + g.LB/2], b:[x2,g.wA + g.LB/2]}
     ];
-    g.boxes = [{x0:0, x1:g.LA, y0:0, y1:g.wA, P:P}, {x0:x1, x1:x2, y0:g.wA, y1:yT, P:g.PB}];
+    cuts[0].e = e;
+    g.boxes = [{x0:0, x1:g.LA, y0:0, y1:g.wA, P:P, e:e}, {x0:x1, x1:x2, y0:g.wA, y1:yT, P:g.PB, e:eB}];
     g.depthDims = [
-      {c:[0,0], n:[-1,-1], P:P, label:'P A = ' + fmt(P) + ' m'},
-      {c:[x2,yT], n:[1,1], P:g.PB, label:'P B = ' + fmt(g.PB) + ' m'}
+      {c:[0,0], n:[-1,-1], P:P, label:'P A = ' + fmt(P) + ' m' + (e > 0 ? ' (d\u00e9mol. ' + fmtCm(e) + ')' : '')},
+      {c:[x2,yT], n:[1,1], P:g.PB, label:'P B = ' + fmt(g.PB) + ' m' + (eB > 0 ? ' (d\u00e9mol. ' + fmtCm(eB) + ')' : '')}
     ];
     dTotal = {c:[0,0], n:[-1,-1]}; dSplit = {c:[g.LA,0], n:[1,-1]};
     corners = [0,1,2,3,4,5,6,7];
@@ -879,10 +857,13 @@ function compute(){
   g.P = P; g.e = e; g.Ptot = Ptot; g.Pf = Ptot - e; g.area = area;
   g.Vd = area * e; g.Vf = area * g.Pf; g.Vt = area * Ptot;
   if(t === 'T'){
-    g.PA = P;
+    g.PA = P; g.eA = e; g.eB = eB;
     g.Ptot = Math.max(P, g.PB);
     g.VtA = g.areaA * P; g.VtB = g.areaB * g.PB;
     g.Vt = g.VtA + g.VtB;
+    // chaque branche a sa propre épaisseur de démolition
+    g.VdA = g.areaA * e; g.VdB = g.areaB * eB;
+    g.Vd = g.VdA + g.VdB;
     g.Vf = g.Vt - g.Vd;
     g.Pf = null;
   }
@@ -935,8 +916,8 @@ function compute(){
     return g;
   }
   g.demo = demo; g.mode = state.mode;
-  // volume de démolition calculé seulement si ni le relevé par côté ni les portions
-  g.volDemo = !(PST.on || (typeof sstate !== 'undefined' && sstate.on));
+  // volume de démolition calculé sauf si la profondeur est relevée par portions
+  g.volDemo = !PST.on;
   return g;
 }
 // intervalles de la droite (axe fixe = ax) à l'intérieur du polygone
@@ -984,13 +965,18 @@ function tRows(g){
     ['Branche A : longueur / largeur', fmt(g.LA) + ' m / ' + fmt(g.wA) + ' m', 1],
     ['Branche B : longueur / largeur', fmt(g.LB) + ' m / ' + fmt(g.wB) + ' m', 1],
     ['Profondeur A / B', fmt(g.PA) + ' m / ' + fmt(g.PB) + ' m', 1]];
-  if(g.e > 0){
-    r.push(['Démolition', DEMO_MAT + ', ' + fmtCm(g.e), 1], ['Épaisseur de démolition', 'comprise dans chaque profondeur', 0]);
+  if(g.eA > 0 || g.eB > 0){
+    r.push(['Démolition A / B', DEMO_MAT + ', ' + (g.eA > 0 ? fmtCm(g.eA) : 'aucune') + ' / ' + (g.eB > 0 ? fmtCm(g.eB) : 'aucune'), 1],
+      ['Épaisseur de démolition', 'comprise dans la profondeur de sa branche', 0]);
   } else r.push(['Démolition', 'Aucune', 0]);
   return r;
 }
 function tVolRows(g){
-  return [['Volume branche A', fmt(g.VtA, 3) + ' m³'], ['Volume branche B', fmt(g.VtB, 3) + ' m³']];
+  var r = [['Volume branche A', fmt(g.VtA, 3) + ' m³'], ['Volume branche B', fmt(g.VtB, 3) + ' m³']];
+  if(g.eA > 0 || g.eB > 0){
+    r.push(['Démolition branche A', fmt(g.VdA, 3) + ' m³'], ['Démolition branche B', fmt(g.VdB, 3) + ' m³']);
+  }
+  return r;
 }
 function depthText(g){
   if(g.prisms) return g.Pmin === g.Ptot ? 'P ' + fmt(g.Ptot) + ' m' : 'P ' + fmt(g.Pmin) + ' \u00e0 ' + fmt(g.Ptot) + ' m';
@@ -1002,6 +988,10 @@ function depthShort(g){
 }
 function demoShort(g){
   if(g.prisms) return g.e > 0 ? (g.eMin === g.e ? fmtCm(g.e) : fmtCm(g.eMin) + ' \u00e0 ' + fmtCm(g.e)) : '\u2014';
+  if(g.type === 'T'){
+    if(!(g.eA > 0) && !(g.eB > 0)) return '\u2014';
+    return (g.eA > 0 ? fmtCm(g.eA) : '\u2014') + ' / ' + (g.eB > 0 ? fmtCm(g.eB) : '\u2014');
+  }
   return g.e > 0 ? fmtCm(g.e) : '\u2014';
 }
 function partRows(g){
@@ -1030,7 +1020,7 @@ function dimsBase(g){
 }
 function recapHTML(list, esc2){
   var t = {area:0, Vd:0, Vf:0, Vt:0};
-  var anyVd = list.some(function(f){ return f.g.volDemo && f.g.e > 0; });
+  var anyVd = list.some(function(f){ return f.g.volDemo && f.g.Vd > 0; });
   var h = '<table class="recap"><thead><tr><th>Fouille</th><th>Dimensions</th><th class="n">P totale</th><th class="n">Démol.</th>' +
     '<th class="n">Emprise</th>' + (anyVd ? '<th class="n">V démol.</th><th class="n">V fouille</th>' : '') +
     '<th class="n">V total</th></tr></thead><tbody>';
@@ -1058,7 +1048,8 @@ function renderResults(g){
   if(g.volDemo && g.e > 0){
     cells.push(['Volume démolition', fmt(g.Vd, 3), 'm³']);
     cells.push(['Volume fouille', fmt(g.Vf, 3), 'm³']);
-  } else if(g.e > 0) cells.push(['Démolition', (g.prisms ? demoShort(g) : fmtCm(g.e)), '']);
+  } else if(g.type === 'T'){ if(g.Vd > 0) cells.push(['Démolition A / B', demoShort(g), '']); }
+  else if(g.e > 0) cells.push(['Démolition', (g.prisms ? demoShort(g) : fmtCm(g.e)), '']);
   var html = '<dl class="res">' + cells.map(function(c){
     return '<div><dt>' + c[0] + '</dt><dd>' + c[1] + ' <small>' + c[2] + '</small></dd></div>';
   }).join('');
@@ -1148,7 +1139,6 @@ function render3D(ctx, W, H, g, o){
   var zb = -g.Ptot*o.vex, ze = -g.e*o.vex;
   var boxes = g.boxes || null;
   var prisms = g.prisms || null;
-  var demoTags = [];
   var gm = Math.max(0.4, maxD*0.12);
   var ground = [[-gm,-gm],[bw+gm,-gm],[bw+gm,bh+gm],[-gm,bh+gm]];
   function pr(x, y, z){
@@ -1168,7 +1158,7 @@ function render3D(ctx, W, H, g, o){
     ? g.prisms.map(function(pz){ return 'P' + pz.no + ' = ' + fmt(pz.P) + ' m'; })
     : g.type === 'T'
     ? g.depthDims.map(function(d){ return d.label; })
-    : (g.e > 0 && !sstate.on)
+    : (g.e > 0)
     ? ['P totale = ' + fmt(g.Ptot) + ' m', 'Démolition ' + fmtCm(g.e), 'Fouille ' + fmt(g.Pf) + ' m']
     : ['P = ' + fmt(g.Ptot) + ' m'];
   var maxLw = Math.max.apply(null, depthLabels.map(function(t){ return ctx.measureText(t).width; }));
@@ -1258,16 +1248,6 @@ function render3D(ctx, W, H, g, o){
         var m1x = w.nx*ca - w.ny*sa, m1y = w.nx*sa + w.ny*ca;
         if(-m1y*ce <= 1e-6) return;
         var f1 = 0.8 + 0.2*m1x;
-        var bdp = demoBands(g, w.idx, w.a, w.b);
-        if(bdp){
-          face([S(w.a[0],w.a[1],0), S(w.b[0],w.b[1],0), S(w.b[0],w.b[1],zbb), S(w.a[0],w.a[1],zbb)], shade(c.terre, f1));
-          bdp.forEach(function(z){
-            var zz = -z.e*o.vex;
-            face([S(z.a[0],z.a[1],0), S(z.b[0],z.b[1],0), S(z.b[0],z.b[1],zz), S(z.a[0],z.a[1],zz)], shade(c.demo, f1));
-            demoTags.push(z);
-          });
-          return;
-        }
         if(pz.e > 0) face([S(w.a[0],w.a[1],0), S(w.b[0],w.b[1],0), S(w.b[0],w.b[1],zee), S(w.a[0],w.a[1],zee)], shade(c.demo, f1));
         face([S(w.a[0],w.a[1],zee), S(w.b[0],w.b[1],zee), S(w.b[0],w.b[1],zbb), S(w.a[0],w.a[1],zbb)], shade(c.terre, f1));
       });
@@ -1305,7 +1285,7 @@ function render3D(ctx, W, H, g, o){
     // Le bloc le plus éloigné de l'observateur est dessiné en premier.
     var order = ca < 0 ? boxes.slice() : boxes.slice().reverse();
     order.forEach(function(bx){
-      var zbb = -bx.P*o.vex;
+      var zbb = -bx.P*o.vex, zeb = -(bx.e || 0)*o.vex;
       var q = [[bx.x0,bx.y0],[bx.x1,bx.y0],[bx.x1,bx.y1],[bx.x0,bx.y1]];
       for(var j = 0; j < 4; j++){
         var p = q[j], r = q[(j+1)%4];
@@ -1314,10 +1294,10 @@ function render3D(ctx, W, H, g, o){
         var n1x = nx*ca - ny*sa, n1y = nx*sa + ny*ca;
         if(-n1y*ce <= 1e-6) continue;
         var fsh = 0.8 + 0.2*n1x;
-        if(g.e > 0) face([S(p[0],p[1],0), S(r[0],r[1],0), S(r[0],r[1],ze), S(p[0],p[1],ze)], shade(c.demo, fsh));
-        face([S(p[0],p[1],ze), S(r[0],r[1],ze), S(r[0],r[1],zbb), S(p[0],p[1],zbb)], shade(c.terre, fsh));
+        if(bx.e > 0) face([S(p[0],p[1],0), S(r[0],r[1],0), S(r[0],r[1],zeb), S(p[0],p[1],zeb)], shade(c.demo, fsh));
+        face([S(p[0],p[1],zeb), S(r[0],r[1],zeb), S(r[0],r[1],zbb), S(p[0],p[1],zbb)], shade(c.terre, fsh));
       }
-      face(q.map(function(p){ return S(p[0],p[1],0); }), g.e > 0 ? shade(c.demo, 1.12) : c.terreTop, 1.4);
+      face(q.map(function(p){ return S(p[0],p[1],0); }), bx.e > 0 ? shade(c.demo, 1.12) : c.terreTop, 1.4);
     });
     ctx.save();
     ctx.globalAlpha = 0.35; ctx.setLineDash([4*k,4*k]); ctx.strokeStyle = c.ink; ctx.lineWidth = k;
@@ -1342,21 +1322,10 @@ function render3D(ctx, W, H, g, o){
   walls.sort(function(a,b){ return b.inner - a.inner; });
   walls.forEach(function(w){
     var p = w.p, q = w.q;
-    var bd = demoBands(g, w.idx, p, q);
-    if(bd){
-      // relevé côté par côté : la paroi en terre, puis la démolition posée zone par zone
-      face([S(p[0],p[1],0), S(q[0],q[1],0), S(q[0],q[1],zb), S(p[0],p[1],zb)], shade(c.terre, w.f));
-      bd.forEach(function(z){
-        var zz = -z.e*o.vex;
-        face([S(z.a[0],z.a[1],0), S(z.b[0],z.b[1],0), S(z.b[0],z.b[1],zz), S(z.a[0],z.a[1],zz)], shade(c.demo, w.f));
-        demoTags.push(z);
-      });
-      return;
-    }
     if(g.e > 0) face([S(p[0],p[1],0), S(q[0],q[1],0), S(q[0],q[1],ze), S(p[0],p[1],ze)], shade(c.demo, w.f));
     face([S(p[0],p[1],ze), S(q[0],q[1],ze), S(q[0],q[1],zb), S(p[0],p[1],zb)], shade(c.terre, w.f));
   });
-  if(!boxes && !prisms) face(poly.map(function(p){ return S(p[0],p[1],0); }), (g.e > 0 || sstate.on) ? shade(c.demo, 1.12) : c.terreTop, 1.4);
+  if(!boxes && !prisms) face(poly.map(function(p){ return S(p[0],p[1],0); }), g.e > 0 ? shade(c.demo, 1.12) : c.terreTop, 1.4);
 
   if(!boxes && !prisms){
   ctx.save();
@@ -1420,29 +1389,11 @@ function render3D(ctx, W, H, g, o){
     });
   } else if(g.depthDims){
     g.depthDims.forEach(function(d){ depthDim(d, [{z1:0, z2:-d.P*o.vex, label:d.label}]); });
-  } else if(g.e > 0 && !sstate.on){
+  } else if(g.e > 0){
     depthDim(g.dTotal, [{z1:0, z2:zb, label:depthLabels[0]}]);
     depthDim(g.dSplit, [{z1:0, z2:ze, label:depthLabels[1]}, {z1:ze, z2:zb, label:depthLabels[2]}]);
   } else {
     depthDim(g.dTotal, [{z1:0, z2:zb, label:depthLabels[0]}]);
-  }
-  if(demoTags.length){
-    // épaisseur relevée, écrite sur la bande de démolition de chaque paroi
-    ctx.font = '700 ' + Math.round(11*k) + 'px ' + TECH;
-    var placed = [];
-    demoTags.forEach(function(t){
-      var A5 = S(t.a[0], t.a[1], 0), B5 = S(t.b[0], t.b[1], 0);
-      if(Math.hypot(B5[0]-A5[0], B5[1]-A5[1]) < 38*k) return;
-      var zz5 = -t.e*o.vex;
-      var A6 = S(t.a[0], t.a[1], zz5), B6 = S(t.b[0], t.b[1], zz5);
-      // posée un peu sous la bande : les cotes de longueur courent sur l'arête du haut
-      var px = (A5[0]+B5[0]+A6[0]+B6[0])/4, py = (A5[1]+B5[1]+A6[1]+B6[1])/4 + 19*k;
-      var clash = false;
-      placed.forEach(function(q){ if(Math.hypot(q[0]-px, q[1]-py) < 30*k) clash = true; });
-      if(clash) return;
-      placed.push([px, py]);
-      labelBox(ctx, fmtCm(t.e), px, py, 'center', c, k*0.85);
-    });
   }
   if(o.vex !== 1){
     ctx.fillStyle = c.muted; ctx.font = Math.round(11.5*k) + 'px ' + BODY;
@@ -1577,17 +1528,6 @@ function planSVG(g, c, pfx, W){
   g.dims.forEach(function(d){
     o += svgDim(T(d.a[0],d.a[1]), T(d.b[0],d.b[1]), [d.n[0], -d.n[1]], 34, d.label, c, pfx, undefined, {rotate:true});
   });
-  }
-  if(sstate && sstate.on){
-    var cenL = polyCentroid(g.poly), CL = T(cenL[0], cenL[1]);
-    sidesOf(g).forEach(function(sd){
-      var A3 = T(sd.a[0], sd.a[1]), B3 = T(sd.b[0], sd.b[1]);
-      var mx3 = (A3[0]+B3[0])/2, my3 = (A3[1]+B3[1])/2;
-      var n3 = sideOutN(g, sd);
-      var lx3 = mx3 + n3[0]*28, ly3 = my3 + n3[1]*28;
-      o += '<circle cx="' + lx3.toFixed(1) + '" cy="' + ly3.toFixed(1) + '" r="11" fill="' + c.bg + '" stroke="' + c.ink + '" stroke-width="1.4"/>';
-      o += '<text x="' + lx3.toFixed(1) + '" y="' + (ly3+4.5).toFixed(1) + '" text-anchor="middle" font-weight="700" fill="' + c.ink + '">' + sd.k + '</text>';
-    });
   }
   var sl = niceLen(W*0.2/s), bx = W - 18 - sl*s, by = H - 16;
   o += '<g stroke="' + c.ink + '" stroke-width="1.2"><line x1="' + bx + '" y1="' + by + '" x2="' + (bx+sl*s) + '" y2="' + by + '"/>' +
@@ -1900,7 +1840,8 @@ function drawRod(ctx, p, g, lw){
   var ux = dx/len, uy = dy/len;
   var nx = -uy, ny = ux;
   if(nx < 0){ nx = -nx; ny = -ny; }
-  var e = g.e, D = g.type === 'T' ? (p.rodBranch === 'B' ? g.PB : g.PA) : g.Ptot;
+  var e = g.type === 'T' ? (p.rodBranch === 'B' ? (g.eB || 0) : (g.eA || 0)) : g.e;
+  var D = g.type === 'T' ? (p.rodBranch === 'B' ? g.PB : g.PA) : g.Ptot;
   if(g.prisms){
     var selP = null;
     g.prisms.forEach(function(pz){ if(String(pz.no) === String(p.rodBranch)) selP = pz; });
@@ -2353,12 +2294,6 @@ function fouillePages(f, multi, head, chantierTable, obsTable, c){
   html += '<section class="r-page">' + head((multi ? name + ', ' : '') + 'vues 2D') +
     '<h2>Vue de dessus</h2><div class="r-plan">' + planSVG(g, c, 'rp' + f.id) + '</div>' +
     (g.profile ? '<h2>Profil en long</h2><div class="r-plan">' + profilSVG(g, c, 'rpf' + f.id, 640) + '</div>' : '') +
-    (sstate.on ? '<h2>Démolition relevée par côté</h2><div class="r-coupes">' +
-      sidesOf(g).map(function(sd, i){
-        var scP = elevScale(sidesOf(g), 420, 96, 46);
-        return '<figure style="max-width:' + Math.round(elevWidth(g, sd, scP, true)) + 'px"><figcaption>Côté ' + sd.k +
-          '</figcaption>' + elevSVG(g, sd, c, 'rel' + f.id + '_' + i, 420, scP) + '</figure>';
-      }).join('') + '</div>' : '') +
     '<h2>Coupes</h2><div class="r-coupes">' + g.cuts.map(function(ct, i){
       return '<figure><figcaption>' + esc(ct.title) + '</figcaption>' + coupeSVG(g, ct, c, 'rc' + f.id + '_' + i, 400) + '</figure>';
     }).join('') + '</div>' + notes + '</section>';
@@ -2771,414 +2706,6 @@ function partsCount(){
 })();
 
 
-/* ================= ESSAI : démolition relevée côté par côté ================= */
-var SIDE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWX';
-var SZMAX = 8;
-function sideOrder(g){
-  // Convention du relevé papier : sur un rectangle, A et B sont les deux grands côtés,
-  // C et D les deux petits. Sur les autres formes, les lettres suivent le contour.
-  var n = g.poly.length, idx = [], i;
-  if(g.type === 'rect') return [0, 2, 1, 3];
-  for(i = 0; i < n; i++) idx.push(i);
-  return idx;
-}
-function sidesOf(g){
-  if(!g || g.errs || !g.poly) return [];
-  var n = g.poly.length;
-  return sideOrder(g).map(function(i, k){
-    var a = g.poly[i], b = g.poly[(i+1)%n];
-    return {i:i, k:SIDE_LETTERS.charAt(k) || ('S' + (k+1)), a:a, b:b, len:Math.hypot(b[0]-a[0], b[1]-a[1])};
-  }).filter(function(sd){ return sd.len > 0.01; });
-}
-// normale sortante d'un côté, dans le repère écran des vues en plan (y vers le bas)
-function sideOutN(g, sd){
-  var dx = sd.b[0]-sd.a[0], dy = sd.b[1]-sd.a[1], l = Math.hypot(dx, dy) || 1;
-  var sg = g.ccw || 1;
-  return [sg*dy/l, sg*dx/l];
-}
-var _sideCache = null;
-function sideByEdge(g, idx){
-  if(!_sideCache || _sideCache.g !== g){
-    var m = {};
-    sidesOf(g).forEach(function(sd){ m[sd.i] = sd; });
-    _sideCache = {g:g, m:m};
-  }
-  return _sideCache.m[idx];
-}
-// bandes de démolition relevées sur le tronçon a-b de l'arête idx (null si l'option est coupée)
-function demoBands(g, idx, a, b){
-  if(!sstate.on) return null;
-  var sd = sideByEdge(g, idx);
-  if(!sd) return null;
-  var ux = (sd.b[0]-sd.a[0])/sd.len, uy = (sd.b[1]-sd.a[1])/sd.len;
-  var ta = (a[0]-sd.a[0])*ux + (a[1]-sd.a[1])*uy;
-  var tb = (b[0]-sd.a[0])*ux + (b[1]-sd.a[1])*uy;
-  var lo0 = Math.min(ta, tb), hi0 = Math.max(ta, tb), out = [];
-  zoneSpans(zonesOf(sd.k), sd.len, sideFallback(g, sd)).forEach(function(z){
-    var lo = Math.max(lo0, z.t0), hi = Math.min(hi0, z.t1);
-    if(hi - lo <= 1e-6 || z.e <= 0) return;
-    out.push({a:[sd.a[0]+ux*lo, sd.a[1]+uy*lo], b:[sd.a[0]+ux*hi, sd.a[1]+uy*hi], e:z.e});
-  });
-  return out;
-}
-function tryGeom(){
-  var g = null;
-  try{ g = compute(); }catch(err){ return null; }
-  return (g && !g.errs) ? g : null;
-}
-// profondeur de la fouille au point pt (constante, ou celle de la portion qui le contient)
-function depthAt(g, pt){
-  if(!g.prisms) return g.Ptot;
-  var ax = g.dir === 'y' ? 1 : 0, v = pt[ax], best = g.prisms[0];
-  g.prisms.forEach(function(pz){ if(v >= pz.v0 - 1e-9 && v <= pz.v1 + 1e-9) best = pz; });
-  return best.P;
-}
-// épaisseur de démolition que l'app appliquerait à cet endroit si rien n'est relevé :
-// la cartouche « Démolition » du haut, ou celle de la portion qui contient le point
-function demoAt(g, pt){
-  if(!g) return 0;
-  if(!g.prisms) return g.e || 0;
-  var ax = g.dir === 'y' ? 1 : 0, v = pt[ax], best = g.prisms[0];
-  g.prisms.forEach(function(pz){ if(v >= pz.v0 - 1e-9 && v <= pz.v1 + 1e-9) best = pz; });
-  return best.e || 0;
-}
-function sideFallback(g, sd){
-  return function(t0, t1){
-    var m = (t0 + t1)/2, ux = (sd.b[0]-sd.a[0])/sd.len, uy = (sd.b[1]-sd.a[1])/sd.len;
-    return Math.round(demoAt(g, [sd.a[0] + ux*m, sd.a[1] + uy*m])*1000)/10;
-  };
-}
-var sstate = {on:false, sides:{}};
-function sidesRead(){
-  try{
-    var o = JSON.parse($('in-sides').value || 'null');
-    if(o && o.sides) return {on:!!o.on, sides:o.sides};
-  }catch(err){}
-  return null;
-}
-function sidesSave(){
-  sstate.on = $('in-sides-on').checked;
-  $('in-sides').value = JSON.stringify({on:sstate.on, sides:sstate.sides});
-  scheduleSave();
-}
-function sidesLoad(){
-  var o = sidesRead();
-  sstate = o ? {on:o.on, sides:o.sides || {}} : {on:false, sides:{}};
-  $('in-sides-on').checked = sstate.on;
-  $('sides-cfg').hidden = !sstate.on;
-  $('sides-list').removeAttribute('data-sig');
-  sidesBuild();
-}
-function zonesOf(k){
-  if(!sstate.sides[k] || !sstate.sides[k].length) sstate.sides[k] = [{l:0, e:null}];
-  return sstate.sides[k];
-}
-// longueurs des zones d'un côté : la dernière prend le reste
-function zoneSpans(zs, len, fb){
-  var out = [], acc = 0, i;
-  for(i = 0; i < zs.length; i++){
-    var l = (i === zs.length - 1) ? Math.max(0, len - acc) : Math.max(0, Math.min(zs[i].l, len - acc));
-    var raw = zs[i].e, herite = (raw === null || raw === undefined || raw === '');
-    var ecm = herite ? ((typeof fb === 'function') ? fb(acc, acc + l) : (fb || 0)) : raw;
-    out.push({t0:acc, t1:acc + l, l:l, e:(Number(ecm) || 0)/100, herite:herite});
-    acc += l;
-  }
-  return out;
-}
-function sidesBuild(){
-  var box = $('sides-list');
-  if(!sstate.on){ box.innerHTML = ''; box.removeAttribute('data-sig'); $('sides-schema').innerHTML = ''; return; }
-  var g = tryGeom(), sides = sidesOf(g);
-  renderSidesSchema(g);
-  if(!sides.length){
-    box.innerHTML = '<p class="part-sum bad">Saisissez d’abord les cotes de la fouille : les côtés se nomment ensuite tout seuls.</p>';
-    box.removeAttribute('data-sig');
-    return;
-  }
-  var sig = sides.map(function(sd){ return sd.k + ':' + zonesOf(sd.k).length; }).join('|');
-  if(box.getAttribute('data-sig') !== sig){
-    box.setAttribute('data-sig', sig);
-    box.innerHTML = '';
-    sides.forEach(function(sd){
-      var zs = zonesOf(sd.k), blk = document.createElement('div');
-      blk.className = 'side-blk' + (zs.length > 1 ? ' on' : '');
-      var h = '<div class="side-head"><h4>Côté ' + sd.k + '</h4><span class="sl sl-len"></span>' +
-        '<label class="sl">zones <input type="text" inputmode="numeric" class="zn" data-zk="' + sd.k + '" value="' + zs.length + '"></label></div>' +
-        '<div class="side-zones"><div class="carts">';
-      zs.forEach(function(z, j){
-        var last = j === zs.length - 1;
-        h += '<div class="cart side" id="c-sz-' + sd.k + '-' + j + '"><label>Zone ' + (j+1) + '</label>' +
-          '<span class="sub">' + (last ? 'le reste du côté' : 'longueur') + '</span>' +
-          '<div class="cart-in"><input type="text" inputmode="decimal" data-sk="' + sd.k + '" data-sj="' + j + '" data-sf="l"' +
-          (last ? ' readonly tabindex="-1"' : '') + ' autocomplete="off"><span>m</span></div></div>' +
-          '<div class="cart side demo"><label>Démolition</label><span class="sub">zone ' + (j+1) + '</span>' +
-          '<div class="cart-in"><input type="text" inputmode="decimal" data-sk="' + sd.k + '" data-sj="' + j + '" data-sf="e" autocomplete="off"><span>cm</span></div></div>';
-      });
-      h += '</div></div>';
-      blk.innerHTML = h;
-      box.appendChild(blk);
-    });
-    Array.prototype.forEach.call(box.querySelectorAll('input[data-sf]'), function(inp){
-      if(inp.readOnly) return;
-      inp.addEventListener('input', function(){
-        var k = inp.getAttribute('data-sk'), j = Number(inp.getAttribute('data-sj')), f = inp.getAttribute('data-sf');
-        var raw = String(inp.value).trim();
-        if(f === 'e' && raw === ''){ zonesOf(k)[j].e = null; }
-        else {
-          var x = Number(raw.replace(/\s/g, '').replace(',', '.'));
-          zonesOf(k)[j][f] = isFinite(x) ? x : 0;
-        }
-        sidesSave(); sidesRefresh();
-      });
-    });
-    Array.prototype.forEach.call(box.querySelectorAll('input.zn'), function(inp){
-      var tm = null;
-      function apply(){
-        var k = inp.getAttribute('data-zk');
-        var raw = Math.round(Number(String(inp.value).replace(/[^0-9]/g, '')) || 0);
-        var n2 = clamp(raw >= 1 ? raw : 1, 1, SZMAX), zs = zonesOf(k);
-        if(n2 === zs.length){
-          if(document.activeElement !== inp) inp.value = String(n2);
-          return;
-        }
-        while(zs.length > n2) zs.pop();
-        while(zs.length < n2) zs.push({l:0, e:zs[zs.length-1] ? zs[zs.length-1].e : 0});
-        if(document.activeElement !== inp) inp.value = String(n2);
-        sidesSave(); $('sides-list').removeAttribute('data-sig'); sidesBuild();
-      }
-      inp.addEventListener('input', function(){ clearTimeout(tm); tm = setTimeout(apply, 450); });
-      inp.addEventListener('change', function(){ clearTimeout(tm); apply(); });
-    });
-  }
-  sidesRefresh(sides);
-}
-function sidesRefresh(sides){
-  var gg = tryGeom();
-  if(!sides) sides = sidesOf(gg);
-  var box = $('sides-list');
-  sides.forEach(function(sd, si){
-    var blk = box.children[si];
-    if(!blk) return;
-    var lab = blk.querySelector('.sl-len');
-    if(lab) lab.textContent = fmt(sd.len) + ' m';
-    var fb = gg ? sideFallback(gg, sd) : 0;
-    var sp = zoneSpans(zonesOf(sd.k), sd.len, fb);
-    Array.prototype.forEach.call(blk.querySelectorAll('input[data-sf]'), function(inp){
-      var j = Number(inp.getAttribute('data-sj')), f = inp.getAttribute('data-sf');
-      if(f === 'e' && sp[j]){
-        // filigrane : ce qui s'appliquera si la case reste vide
-        var fbv = (typeof fb === 'function') ? fb(sp[j].t0, sp[j].t1) : (fb || 0);
-        inp.placeholder = fmt(Number(fbv) || 0, 0);
-      }
-      if(document.activeElement === inp) return;
-      if(f === 'l') inp.value = sp[j] ? fmt(sp[j].l) : '';
-      else {
-        var v = zonesOf(sd.k)[j].e;
-        inp.value = (v === null || v === undefined || v === '') ? '' : fmt(Number(v), 0);
-      }
-    });
-  });
-}
-
-// Schéma 1 : le plan de la fouille, avec le nom de chaque côté et le sens de la vue
-function sidesPlanSchema(g, c){
-  var W = 290, HMAX = 210, CAP = 26, HALO = 94;
-  var bw = Math.max.apply(null, g.poly.map(function(q){ return q[0]; })) || 1;
-  var bh = Math.max.apply(null, g.poly.map(function(q){ return q[1]; })) || 1;
-  var sc = Math.min((W - HALO - 12)/bw, (HMAX - HALO - CAP - 10)/bh);
-  var H = clamp(bh*sc + HALO + CAP + 10, 150, HMAX);
-  var mid = (8 + (H - CAP))/2;
-  var ox = (W - bw*sc)/2, oy = mid + bh*sc/2;
-  function T(x, y){ return [ox + x*sc, oy - y*sc]; }
-  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nom des côtés de la fouille" font-family=\'' + TECH + '\' font-size="11">';
-  o += '<defs><marker id="ssar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-       '<path d="M0 1.5 L10 5 L0 8.5 z" fill="' + c.muted + '"/></marker></defs>';
-  o += '<rect width="' + W + '" height="' + H + '" fill="' + c.bg + '"/>';
-  o += '<polygon points="' + g.poly.map(function(q){ var t = T(q[0], q[1]); return t[0].toFixed(1) + ',' + t[1].toFixed(1); }).join(' ') +
-       '" fill="#B98A55" fill-opacity=".35" stroke="' + c.ink + '" stroke-width="1.6" stroke-linejoin="round"/>';
-  // position des pastilles : sur la normale sortante, puis écartées si deux se chevauchent
-  var tags = sidesOf(g).map(function(sd){
-    var A = T(sd.a[0], sd.a[1]), B = T(sd.b[0], sd.b[1]);
-    var mx = (A[0]+B[0])/2, my = (A[1]+B[1])/2;
-    var nn = sideOutN(g, sd);
-    return {k:sd.k, mx:mx, my:my, nx:nn[0], ny:nn[1], x:mx + nn[0]*36, y:my + nn[1]*36};
-  });
-  var it, i1, j1;
-  for(it = 0; it < 24; it++){
-    var moved = false;
-    for(i1 = 0; i1 < tags.length; i1++){
-      for(j1 = i1+1; j1 < tags.length; j1++){
-        var dx1 = tags[j1].x - tags[i1].x, dy1 = tags[j1].y - tags[i1].y;
-        var d1 = Math.hypot(dx1, dy1);
-        if(d1 > 27) continue;
-        if(d1 < 0.01){ dx1 = 1; dy1 = 0; d1 = 1; }
-        var push = (27 - d1)/2 + 0.5;
-        tags[i1].x -= dx1/d1*push; tags[i1].y -= dy1/d1*push;
-        tags[j1].x += dx1/d1*push; tags[j1].y += dy1/d1*push;
-        moved = true;
-      }
-    }
-    if(!moved) break;
-  }
-  tags.forEach(function(t){
-    t.x = clamp(t.x, 13, W - 13); t.y = clamp(t.y, 13, H - CAP - 2);
-    var vx = t.mx - t.x, vy = t.my - t.y, vl = Math.hypot(vx, vy) || 1;
-    var x1 = t.x + vx/vl*13, y1 = t.y + vy/vl*13;
-    var x2 = t.mx - vx/vl*7, y2 = t.my - vy/vl*7;
-    if(vl > 24) o += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) +
-      '" y2="' + y2.toFixed(1) + '" stroke="' + c.muted + '" stroke-width="1.4" marker-end="url(#ssar)"/>';
-    o += '<circle cx="' + t.x.toFixed(1) + '" cy="' + t.y.toFixed(1) + '" r="11" fill="#F2B705" stroke="' + c.ink + '" stroke-width="1.3"/>';
-    o += '<text x="' + t.x.toFixed(1) + '" y="' + (t.y+4).toFixed(1) + '" text-anchor="middle" font-weight="700" fill="#1E2830">' + t.k + '</text>';
-  });
-  o += '<text x="' + (W/2) + '" y="' + (H-8) + '" text-anchor="middle" font-size="10.5" fill="' + c.muted + '">on regarde chaque paroi depuis l’extérieur</text>';
-  return o + '</svg>';
-}
-// Schéma 2 : ce qu'on relève sur une paroi
-function sidesElevSchema(c){
-  var W = 300, H = 206;
-  var gx0 = 42, gx1 = W - 26, gy = 54, fy = 150, zx = gx0 + (gx1-gx0)*0.45;
-  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ce qu’on relève sur une paroi" font-family=\'' + TECH + '\' font-size="11">';
-  o += svgDefs('ses', c);
-  o += '<rect width="' + W + '" height="' + H + '" fill="' + c.bg + '"/>';
-  // terrain de part et d'autre
-  [[gx0-18, gx0], [gx1, gx1+18]].forEach(function(r){
-    o += '<rect x="' + r[0] + '" y="' + gy + '" width="' + (r[1]-r[0]) + '" height="' + (fy-gy) + '" fill="url(#ses-ht)" opacity=".7"/>';
-  });
-  o += '<line x1="' + (gx0-18) + '" y1="' + gy + '" x2="' + (gx1+18) + '" y2="' + gy + '" stroke="' + c.ink + '" stroke-width="1.6"/>';
-  // paroi
-  o += '<rect x="' + gx0 + '" y="' + gy + '" width="' + (gx1-gx0) + '" height="' + (fy-gy) + '" fill="' + c.terre + '" fill-opacity=".45" stroke="' + c.ink + '" stroke-width="1.5"/>';
-  // deux zones de démolition d’épaisseurs différentes
-  o += '<rect x="' + gx0 + '" y="' + gy + '" width="' + (zx-gx0) + '" height="34" fill="url(#ses-hd)" stroke="' + c.ink + '" stroke-width="1.2"/>';
-  o += '<rect x="' + zx + '" y="' + gy + '" width="' + (gx1-zx) + '" height="14" fill="url(#ses-hd)" stroke="' + c.ink + '" stroke-width="1.2"/>';
-  o += '<line x1="' + zx + '" y1="' + gy + '" x2="' + zx + '" y2="' + fy + '" stroke="' + c.ink + '" stroke-width="1" stroke-dasharray="5 4" opacity=".6"/>';
-  // cotes de longueur
-  o += svgDim([gx0, gy], [zx, gy], [0,-1], 16, 'zone 1', c, 'ses');
-  o += svgDim([zx, gy], [gx1, gy], [0,-1], 16, 'zone 2', c, 'ses');
-  // épaisseurs
-  o += '<text x="' + ((gx0+zx)/2) + '" y="' + (gy+50) + '" text-anchor="middle" font-weight="700" fill="' + c.ink + '" stroke="' + c.bg + '" stroke-width="4" paint-order="stroke">45 cm</text>';
-  o += '<text x="' + ((zx+gx1)/2) + '" y="' + (gy+30) + '" text-anchor="middle" font-weight="700" fill="' + c.ink + '" stroke="' + c.bg + '" stroke-width="4" paint-order="stroke">15 cm</text>';
-  // profondeur
-  o += svgDim([gx0, gy], [gx0, fy], [-1,0], 16, 'P', c, 'ses');
-  o += '<text x="' + (W/2) + '" y="' + (H-26) + '" text-anchor="middle" font-size="10.5" fill="' + c.muted + '">hachuré = démolition relevée sur cette paroi</text>';
-  o += '<text x="' + (W/2) + '" y="' + (H-10) + '" text-anchor="middle" font-size="10.5" fill="' + c.muted + '">une épaisseur par zone, le long du côté</text>';
-  return o + '</svg>';
-}
-function renderSidesSchema(g){
-  var box = $('sides-schema');
-  if(!box) return;
-  if(!g || g.errs){ box.innerHTML = ''; return; }
-  var c = palette(false);
-  box.innerHTML =
-    '<figure><figcaption>1. Les côtés de la fouille</figcaption>' + sidesPlanSchema(g, c) + '</figure>' +
-    '<figure><figcaption>2. Ce qu’on relève sur un côté</figcaption>' + sidesElevSchema(c) + '</figure>';
-}
-
-// Élévation d'une paroi vue de l'extérieur : démolition hachurée en haut, fond de fouille en bas
-function elevSVG(g, sd, c, pfx, W, scale){
-  W = W || 640;
-  var nar = W < 500;
-  var sp = zoneSpans(zonesOf(sd.k), sd.len, sideFallback(g, sd));
-  var ux = (sd.b[0] - sd.a[0])/sd.len, uy = (sd.b[1] - sd.a[1])/sd.len;
-  // profil du fond : la profondeur peut changer d'une portion à l'autre
-  var cutsT = [0, sd.len], i;
-  if(g.prisms){
-    var ax = g.dir === 'y' ? 1 : 0, da = sd.a[ax], db = sd.b[ax];
-    g.prisms.forEach(function(pz, pi){
-      if(!pi) return;
-      if(Math.abs(db - da) < 1e-9) return;
-      var t = (pz.v0 - da)/(db - da)*sd.len;
-      if(t > 0.01 && t < sd.len - 0.01) cutsT.push(t);
-    });
-  }
-  cutsT.sort(function(a, b){ return a - b; });
-  var segs = [];
-  for(i = 0; i + 1 < cutsT.length; i++){
-    var t0 = cutsT[i], t1 = cutsT[i+1];
-    if(t1 - t0 < 1e-6) continue;
-    var mid = (t0 + t1)/2;
-    segs.push({t0:t0, t1:t1, P:depthAt(g, [sd.a[0] + ux*mid, sd.a[1] + uy*mid])});
-  }
-  var Dmax = Math.max.apply(null, segs.map(function(q){ return q.P; }));
-  var mL = nar ? 96 : 120, mR = nar ? 46 : 58, mT = 42, mB = 30;
-  // échelle commune à toutes les parois d'une même fouille : elles se comparent à l'œil
-  var sx = elevSx(g, scale || (W - mL - mR)/Math.max(sd.len, 0.1));
-  var sy = sx;
-  var W2 = mL + sd.len*sx + mR;
-  var H = mT + Dmax*sy + mB;
-  function X(t){ return mL + t*sx; }
-  function Y(z){ return mT + z*sy; }
-  var o = '<svg viewBox="0 0 ' + W2.toFixed(1) + ' ' + H.toFixed(1) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Élévation du côté ' + sd.k + '" font-family=\'' + TECH + '\' font-size="' + (nar ? 11.5 : 12.5) + '">';
-  o += svgDefs(pfx, c);
-  o += '<rect width="' + W2.toFixed(1) + '" height="' + H.toFixed(1) + '" fill="' + c.bg + '"/>';
-  // terrain de part et d'autre
-  [[mL - 30, mL], [X(sd.len), X(sd.len) + 30]].forEach(function(r){
-    o += '<rect x="' + r[0] + '" y="' + Y(0) + '" width="' + (r[1]-r[0]) + '" height="' + (Dmax*sy) + '" fill="url(#' + pfx + '-ht)" opacity=".7"/>';
-    o += '<line x1="' + r[0] + '" y1="' + Y(0) + '" x2="' + r[1] + '" y2="' + Y(0) + '" stroke="' + c.ink + '" stroke-width="1.6"/>';
-  });
-  // corps de la paroi
-  segs.forEach(function(q){
-    o += '<rect x="' + X(q.t0) + '" y="' + Y(0) + '" width="' + ((q.t1-q.t0)*sx) + '" height="' + (q.P*sy) + '" fill="' + c.terre + '" fill-opacity=".45" stroke="' + c.ink + '" stroke-width="1.4"/>';
-  });
-  // démolition relevée, zone par zone
-  sp.forEach(function(z, j){
-    if(z.l <= 0) return;
-    if(z.e > 0){
-      o += '<rect x="' + X(z.t0) + '" y="' + Y(0) + '" width="' + (z.l*sx) + '" height="' + (z.e*sy) + '" fill="url(#' + pfx + '-hd)" stroke="' + c.ink + '" stroke-width="1.2"/>';
-      o += '<text x="' + X((z.t0+z.t1)/2) + '" y="' + (Y(z.e) + 16) + '" text-anchor="middle" font-weight="700" fill="' + c.ink + '" stroke="' + c.bg + '" stroke-width="4" paint-order="stroke">' + fmtCm(z.e) + '</text>';
-    } else {
-      o += '<text x="' + X((z.t0+z.t1)/2) + '" y="' + (Y(0) + 16) + '" text-anchor="middle" fill="' + c.muted + '" stroke="' + c.bg + '" stroke-width="4" paint-order="stroke">sans démol.</text>';
-    }
-    if(j) o += '<line x1="' + X(z.t0) + '" y1="' + Y(0) + '" x2="' + X(z.t0) + '" y2="' + Y(Dmax) + '" stroke="' + c.ink + '" stroke-width="1" stroke-dasharray="5 4" opacity=".6"/>';
-    o += svgDim([X(z.t0), Y(0)], [X(z.t1), Y(0)], [0,-1], 14, fmt(z.l) + ' m', c, pfx);
-  });
-  // profondeur : cote à gauche, puis un rappel sur chaque décrochement
-  o += svgDim([X(0), Y(0)], [X(0), Y(segs[0].P)], [-1,0], 24, 'P ' + fmt(segs[0].P) + ' m', c, pfx);
-  segs.forEach(function(q, qi){
-    if(!qi && segs.length === 1) return;
-    if(qi && Math.abs(q.P - segs[qi-1].P) < 1e-9) return;
-    if(!qi) return;
-    o += '<text x="' + X((q.t0+q.t1)/2) + '" y="' + (Y(q.P) - 7) + '" text-anchor="middle" font-weight="700" fill="' +
-      c.ink + '" stroke="' + c.bg + '" stroke-width="4" paint-order="stroke">P ' + fmt(q.P) + ' m</text>';
-  });
-  o += '<text x="' + X(sd.len/2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="' + c.muted + '">Côté ' + sd.k + ' — ' + fmt(sd.len) + ' m</text>';
-  return o + '</svg>';
-}
-function elevList(g){
-  if(!g || g.errs || !sstate.on) return [];
-  return sidesOf(g).map(function(sd){ return {sd:sd, k:sd.k}; });
-}
-// une seule échelle pour toutes les parois : la plus longue tient dans la largeur,
-// et la profondeur la plus forte reste dans la hauteur
-function elevScale(sides, W, mL, mR){
-  var mx = 0.1;
-  sides.forEach(function(sd){ mx = Math.max(mx, sd.len); });
-  return (W - mL - mR)/mx;
-}
-function elevSx(g, sc){ return Math.min(sc, 240/Math.max(g.Ptot || 0.1, 0.1)); }
-function elevWidth(g, sd, sc, nar){
-  var mL = nar ? 96 : 120, mR = nar ? 46 : 58;
-  return mL + sd.len*elevSx(g, sc) + mR;
-}
-function renderElevs(g){
-  var panel = $('elev-panel'), box = $('elevs');
-  var list = elevList(g);
-  panel.hidden = !list.length;
-  if(!list.length){ box.innerHTML = ''; return; }
-  var c = palette(false), w = clamp(box.clientWidth || 640, 340, 640);
-  var sc = elevScale(list.map(function(it){ return it.sd; }), w, 96, 46);
-  box.innerHTML = list.map(function(it, i){
-    return '<figure style="max-width:' + Math.round(elevWidth(g, it.sd, sc, w < 500)) + 'px"><figcaption>Côté ' + it.k +
-      '</figcaption>' + elevSVG(g, it.sd, c, 'se' + i, w, sc) + '</figure>';
-  }).join('');
-}
-(function(){
-  $('in-sides-on').addEventListener('change', function(){
-    sstate.on = this.checked;
-    $('sides-cfg').hidden = !this.checked;
-    $('sides-list').removeAttribute('data-sig');
-    sidesSave(); sidesBuild();
-  });
-})();
 
 /* ================= Navigation / interface ================= */
 function syncInput(){
@@ -3195,7 +2722,9 @@ function syncInput(){
   $('sub-b').textContent = L ? 'branche A' : '';
   $('c-b').hidden = C || PY;
   $('c-lb').hidden = !L; $('c-wb').hidden = !L; $('hint-L').hidden = state.type !== 'L';
-  $('hint-T').hidden = !T; $('c-pb').hidden = !T;
+  $('hint-T').hidden = !T; $('c-pb').hidden = !T; $('c-eb').hidden = !T;
+  $('lbl-e').textContent = T ? 'D\u00e9molition A' : 'D\u00e9molition';
+  $('sub-e').textContent = T ? 'branche A, comprise dans P A' : 'grave ciment, comprise dans P';
   $('sub-lb').textContent = T ? 'depuis le bord de A' : 'branche B';
   $('lb-p').textContent = T ? 'Profondeur A' : 'Profondeur P';
   $('sub-p').textContent = T ? 'branche A, depuis la surface' : 'totale, depuis la surface';
@@ -3203,15 +2732,14 @@ function syncInput(){
   $('parts-box').hidden = T;
   if(T && $('in-parts-on').checked){ $('in-parts-on').checked = false; $('parts-cfg').hidden = true; partsSave(); }
   $('c-p').hidden = PR; $('c-e').hidden = PR;
-  if(PR) $('c-pb').hidden = true;
+  if(PR){ $('c-pb').hidden = true; $('c-eb').hidden = true; }
   if(PY) polyInit(false);
   if(PR) partsSum();
-  if(sstate && sstate.on) sidesBuild();
 }
 function loadInputs(f){
   FIELDS.forEach(function(id){ $(id).value = f.vals[id] || ''; });
   state.type = f.type; state.mode = 'incl';
-  partsLoad(); sidesLoad();
+  partsLoad();
   $('input-errs').innerHTML = '';
   document.querySelectorAll('.cart').forEach(function(c){ c.classList.remove('bad'); });
   $('in-title').textContent = 'Fouille ' + fNum(f) + (f.g ? ' (modification)' : '');
@@ -3263,7 +2791,6 @@ function showStep(step){
     $('sw-demo').parentNode.hidden = !current.demo;
     renderResults(current);
     renderPlans(current);
-    renderElevs(current);
     draw3D();
     renderPhotos();
     renderSigs();
@@ -3351,11 +2878,10 @@ window.addEventListener('beforeunload', function(ev){
   if(saveTimer){ saveNow(); ev.preventDefault(); ev.returnValue = ''; }
 });
 $('type-select').addEventListener('change', function(){ state.type = this.value; syncInput(); });
-['in-a','in-b','in-lb','in-wb','in-p','in-pb','in-e'].forEach(function(id){
+['in-a','in-b','in-lb','in-wb','in-p','in-pb','in-e','in-eb'].forEach(function(id){
   $(id).addEventListener('input', function(){
     $(id).closest('.cart').classList.remove('bad'); $('input-errs').innerHTML = '';
     if($('in-parts-on').checked) partsSum();
-    if(sstate && sstate.on) sidesBuild();
   });
 });
 $('vex').addEventListener('change', function(){ state.vex = Number(this.value); draw3D(); });
@@ -3561,7 +3087,7 @@ PdfDoc.prototype.text = function(lines, size, color){
 };
 PdfDoc.prototype.recap = function(list){
   // les colonnes de volume de démolition n'apparaissent que si au moins une fouille est chiffrée
-  var anyVd = list.some(function(f){ return f.g.volDemo && f.g.e > 0; });
+  var anyVd = list.some(function(f){ return f.g.volDemo && f.g.Vd > 0; });
   var cols = anyVd ? [
     {t:'Fouille', w:0.22}, {t:'Dimensions', w:0.21}, {t:'P totale', w:0.08, n:1}, {t:'Démol.', w:0.07, n:1},
     {t:'Emprise', w:0.1, n:1}, {t:'V démol.', w:0.1, n:1}, {t:'V fouille', w:0.11, n:1}, {t:'V total', w:0.11, n:1}
@@ -3720,13 +3246,9 @@ function buildPdfPages(progress){
         doc.image(cv3, PDF_H - PDF_M - doc.pg.y - 20);
       }
       if(noDraw()) return Promise.resolve([]);
-      var elv = sstate.on ? sidesOf(g) : [];
       return Promise.all([svgToImage(planSVG(g, c, 'pp' + f.id), 2),
         g.profile ? svgToImage(profilSVG(g, c, 'ppf' + f.id, 640), 2.4) : null]
-        .concat(g.cuts.map(function(ct, i){ return svgToImage(coupeSVG(g, ct, c, 'pc' + f.id + '_' + i, 400), 2.5); }))
-        .concat([Promise.resolve(elv.length)])
-        .concat([elv.length ? svgToImage(sidesPlanSchema(g, c), 3) : null])
-        .concat(elv.map(function(sd, i){ return svgToImage(elevSVG(g, sd, c, 'pel' + f.id + '_' + i, 600, elevScale(elv, 600, 120, 58)), 2.2); })));
+        .concat(g.cuts.map(function(ct, i){ return svgToImage(coupeSVG(g, ct, c, 'pc' + f.id + '_' + i, 400), 2.5); })));
     }).then(function(imgs){
       var g = f.g, name = fLabel(f);
       if(!imgs.length){
@@ -3746,14 +3268,7 @@ function buildPdfPages(progress){
         doc.image(imgs[1], 620);
       }
       doc.h2('Coupes');
-      var elvImgs = [], nE = 0;
-      var sideMap = null;
-      for(var ei = 2; ei < imgs.length; ei++){
-        if(typeof imgs[ei] === 'number'){ nE = imgs[ei]; sideMap = imgs[ei + 1]; elvImgs = imgs.slice(ei + 2); break; }
-      }
-      var cutEnd = imgs.length;
-      for(var ej = 2; ej < imgs.length; ej++) if(typeof imgs[ej] === 'number'){ cutEnd = ej; break; }
-      var cuts = imgs.slice(2, cutEnd), n = cuts.length, gap = 24, cw = n === 1 ? (PDF_W - 2*PDF_M) * 0.55 : (PDF_W - 2*PDF_M - gap*(n - 1)) / n, top = doc.pg.y, maxBottom = top;
+      var cuts = imgs.slice(2), n = cuts.length, gap = 24, cw = n === 1 ? (PDF_W - 2*PDF_M) * 0.55 : (PDF_W - 2*PDF_M - gap*(n - 1)) / n, top = doc.pg.y, maxBottom = top;
       cuts.forEach(function(im, i){
         doc.pg.y = top;
         var x = doc.pg.x;
@@ -3769,24 +3284,6 @@ function buildPdfPages(progress){
       notes.push('Vues 2D à l\'échelle, sans exagération.');
       notes.push('Document généré avec ' + APP_LABEL + '.');
       doc.text(notes, 15);
-      if(nE && elvImgs.length){
-        var sdList = sidesOf(g);
-        doc.newPage((multi ? name + ', ' : '') + 'démolition par côté');
-        doc.text(['Élévation de chaque paroi vue depuis l\'extérieur. Hachuré = démolition relevée sur cette paroi.',
-          'Relevé descriptif : il n\'entre pas dans le calcul des volumes.'], 16, '#5E6A72');
-        doc.pg.y += 6;
-        if(sideMap){ doc.image(sideMap, 230, PDF_M, (PDF_W - 2*PDF_M)*0.52); doc.pg.y += 6; }
-        elvImgs.forEach(function(im, i){
-          if(!im) return;
-          doc.ensure(250);
-          var x = doc.pg.x;
-          x.fillStyle = '#1E2830'; x.font = pFont(19, true, true); x.textAlign = 'left'; x.textBaseline = 'top';
-          x.fillText('Côté ' + (sdList[i] ? sdList[i].k : (i+1)) + ' — ' + fmt(sdList[i] ? sdList[i].len : 0) + ' m', PDF_M, doc.pg.y);
-          doc.pg.y += 26;
-          doc.image(im, 290);
-          doc.pg.y += 10;
-        });
-      }
       phPages(f, g, name, multi);
     });
   });
@@ -4687,7 +4184,7 @@ function scheduleSave(){
 function applyDraft(d){
   FIELDS.forEach(function(id){ $(id).value = (d.vals && d.vals[id]) || ''; });
   state.type = d.type || 'rect';
-  partsLoad(); sidesLoad();
+  partsLoad();
   syncInput();
 }
 function restore(){
